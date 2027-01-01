@@ -1,0 +1,13 @@
+.gradle/
+build/
+run/
+logs/
+testserver/
+testrun/
+disabled-plugins/
+.build-tools/
+node_modules/
+*.log
+*.tmp
+.tmp/
+__pycache__/

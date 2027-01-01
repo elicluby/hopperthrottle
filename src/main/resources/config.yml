@@ -1,0 +1,12 @@
+# HopperThrottle
+# Hoppers mit einem Wasserblock direkt darüber sammeln Items langsamer ein.
+
+# Wartezeit zwischen zwei Einsammel-Vorgängen eines Hoppers unter Wasser.
+# 20 Ticks = 1 Sekunde. 0 schaltet die Drosselung komplett aus.
+pickup-delay-ticks: 20
+
+# Nur in diesen Welten drosseln. Leere Liste = alle Welten.
+enabled-worlds: []
+
+# Nur diese Materialien drosseln, z. B. [BONE_MEAL]. Leere Liste = alle Items.
+only-item-types: []

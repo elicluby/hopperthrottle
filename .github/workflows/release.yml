@@ -1,0 +1,47 @@
+name: Release bauen
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Quellcode laden
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Java 21 einrichten
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Bauen
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+
+      - name: Release anlegen oder aktualisieren
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="$GITHUB_REF_NAME"
+          mapfile -t JARS < <(find . -path '*/build/libs/*.jar' -not -name '*-sources.jar' -not -name '*-dev.jar' -not -name '*-javadoc.jar' | sort)
+          if [ ${#JARS[@]} -eq 0 ]; then echo "Keine JAR gefunden"; exit 1; fi
+          printf '%s\n' "${JARS[@]}"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${JARS[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" "${JARS[@]}" --repo "$GITHUB_REPOSITORY" --title "HopperThrottle $TAG" --generate-notes
+          fi

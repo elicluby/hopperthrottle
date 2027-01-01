@@ -1,0 +1,33 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.hopperthrottle'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+    // The Paper API is only published in PaperMC's own repository.
+    maven {
+        name = 'papermc'
+        url = 'https://repo.papermc.io/repository/maven-public/'
+    }
+}
+
+dependencies {
+    // Compile only: the server provides the Paper API at runtime.
+    compileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+base {
+    archivesName = 'hopperthrottle'
+}
+
+jar {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
